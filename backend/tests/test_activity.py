@@ -101,3 +101,15 @@ def test_shape_fact_skips_unknown_categories():
             "samples": 6,
         }
     ]
+
+
+def test_every_category_has_a_hex_colour():
+    assert all(len(c.color) == 7 and c.color.startswith("#") for c in CATEGORIES)
+    assert build_dim_category()[3] == {
+        "category_id": 104,
+        "layer": "Public transport",
+        "category": "Buses",
+        "unit": "vehicles",
+        "sort_order": 4,
+        "color_hex": "#00a3e0",
+    }

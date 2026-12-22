@@ -62,7 +62,7 @@ DATE_COLUMNS = [
     "date", "year", "quarter", "month_number", "month_name", "year_month",
     "week_start", "day_of_month", "day_of_week_number", "day_name", "day_type",
 ]  # fmt: skip
-CATEGORY_COLUMNS = ["category_id", "layer", "category", "unit", "sort_order"]
+CATEGORY_COLUMNS = ["category_id", "layer", "category", "unit", "sort_order", "color_hex"]
 HOUR_COLUMNS = ["hour", "hour_label", "time_band", "time_band_order"]
 
 TIME_BANDS = [  # (first hour, last hour, label)
@@ -82,6 +82,7 @@ def build_dim_category() -> list[dict]:
             "category": c.label,
             "unit": LAYERS[c.layer][1],
             "sort_order": i,
+            "color_hex": c.color,
         }
         for i, c in enumerate(CATEGORIES, start=1)
     ]

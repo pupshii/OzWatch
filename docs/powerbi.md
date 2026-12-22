@@ -55,6 +55,7 @@ duplicate keys or keys missing from a lookup table.
 | `category` | Text | **Best category to group by**, e.g. Buses, Trains, Metro, Ferries, Light rail; Cargo, Tanker; Watch and Act |
 | `unit` | Text | vehicles, aircraft, vessels or incidents |
 | `sort_order` | Whole number | Use as "Sort by column" for `category` |
+| `color_hex` | Text | The category's colour on the OzWatch map (e.g. Buses `#00a3e0`), for bar colours via conditional formatting |
 
 Categories by layer:
 - **Public transport:** the vehicle mode.
@@ -75,6 +76,9 @@ Categories by layer:
 Daytime 10–14, Afternoon peak 15–18, Evening 19–23), `time_band_order`.
 
 ## Power BI model
+
+The full click-by-click build (model, measures, theme, page layout) is in
+[../powerbi/build-guide.md](../powerbi/build-guide.md).
 
 - **Relationships:** each one is single-direction and one-to-many, from the dimension to `fact_activity`.
   - `dim_date[date]` 1→* `fact_activity[date]`

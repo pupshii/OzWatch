@@ -34,6 +34,7 @@ class Category:
     layer: str
     code: str  # value stored in activity_hourly.category
     label: str
+    color: str  # same colour as on the map, so the dashboard matches the site
 
 
 LAYERS: dict[str, tuple[str, str]] = {  # layer -> (label, unit)
@@ -44,30 +45,30 @@ LAYERS: dict[str, tuple[str, str]] = {  # layer -> (label, unit)
 }
 
 CATEGORIES: list[Category] = [
-    Category(101, "transit", "train", "Trains"),
-    Category(102, "transit", "metro", "Metro"),
-    Category(103, "transit", "lightrail", "Light rail"),
-    Category(104, "transit", "bus", "Buses"),
-    Category(105, "transit", "ferry", "Ferries"),
-    Category(199, "transit", "other", "Other"),
-    Category(201, "flights", "ground", "On ground"),
-    Category(202, "flights", "low", "Airborne below 10,000 ft"),
-    Category(203, "flights", "high", "Airborne 10,000 ft and above"),
-    Category(299, "flights", "unknown", "Airborne, altitude unknown"),
-    Category(301, "ships", "Cargo", "Cargo"),
-    Category(302, "ships", "Tanker", "Tanker"),
-    Category(303, "ships", "Passenger", "Passenger"),
-    Category(304, "ships", "Fishing", "Fishing"),
-    Category(305, "ships", "Tug / service", "Tug / service"),
-    Category(306, "ships", "Sailing / pleasure", "Sailing / pleasure"),
-    Category(307, "ships", "High-speed craft", "High-speed craft"),
-    Category(308, "ships", "Military", "Military"),
-    Category(398, "ships", "Other", "Other"),
-    Category(399, "ships", "Unknown", "Unknown type"),
-    Category(401, "fires", "Emergency Warning", "Emergency Warning"),
-    Category(402, "fires", "Watch and Act", "Watch and Act"),
-    Category(403, "fires", "Advice", "Advice"),
-    Category(404, "fires", "Not Applicable", "Not Applicable"),
+    Category(101, "transit", "train", "Trains", "#f6891f"),
+    Category(102, "transit", "metro", "Metro", "#168388"),
+    Category(103, "transit", "lightrail", "Light rail", "#ee343f"),
+    Category(104, "transit", "bus", "Buses", "#00a3e0"),
+    Category(105, "transit", "ferry", "Ferries", "#5ab031"),
+    Category(199, "transit", "other", "Other", "#868e96"),
+    Category(201, "flights", "ground", "On ground", "#8a919c"),
+    Category(202, "flights", "low", "Airborne below 10,000 ft", "#f59f00"),
+    Category(203, "flights", "high", "Airborne 10,000 ft and above", "#d9480f"),
+    Category(299, "flights", "unknown", "Airborne, altitude unknown", "#adb5bd"),
+    Category(301, "ships", "Cargo", "Cargo", "#2f9e44"),
+    Category(302, "ships", "Tanker", "Tanker", "#e03131"),
+    Category(303, "ships", "Passenger", "Passenger", "#7048e8"),
+    Category(304, "ships", "Fishing", "Fishing", "#b5651d"),
+    Category(305, "ships", "Tug / service", "Tug / service", "#0c8599"),
+    Category(306, "ships", "Sailing / pleasure", "Sailing / pleasure", "#d6336c"),
+    Category(307, "ships", "High-speed craft", "High-speed craft", "#e8a200"),
+    Category(308, "ships", "Military", "Military", "#495057"),
+    Category(398, "ships", "Other", "Other", "#868e96"),
+    Category(399, "ships", "Unknown", "Unknown type", "#4c5a6b"),
+    Category(401, "fires", "Emergency Warning", "Emergency Warning", "#c92a2a"),
+    Category(402, "fires", "Watch and Act", "Watch and Act", "#f76707"),
+    Category(403, "fires", "Advice", "Advice", "#f2b705"),
+    Category(404, "fires", "Not Applicable", "Not Applicable", "#8d6e63"),
 ]
 
 # Where a value outside the known list is counted (e.g. a new mode TfNSW adds).

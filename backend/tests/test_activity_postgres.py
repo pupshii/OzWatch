@@ -10,7 +10,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.activity import CATEGORIES, ActivityRecorder
-from app.export_powerbi import export
+from app.export_powerbi import CATEGORY_COLUMNS, export
 from app.schema import Feature
 from app.store import PostgresStore
 
@@ -146,7 +146,7 @@ async def test_export_writes_clean_star_schema_in_sydney_time(store, tmp_path):
     dim_date = read("dim_date.csv")
     assert dim_date[0]["date"] == "2026-04-01" and dim_date[-1]["date"] == "2026-12-31"
     assert len(read("dim_category.csv")) == len(CATEGORIES) and len(read("dim_hour.csv")) == 24
-    assert list(read("dim_category.csv")[0]) == ["category_id", "layer", "category", "unit", "sort_order"]
+    assert list(read("dim_category.csv")[0]) == CATEGORY_COLUMNS
 
 
 async def test_export_with_no_data_says_so(store, tmp_path):

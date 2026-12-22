@@ -1,0 +1,35 @@
+{
+  "name": "OzWatch",
+  "dataColors": [
+    "#f6891f", "#168388", "#ee343f", "#00a3e0", "#5ab031",
+    "#0b6bcb", "#7048e8", "#d6336c", "#e8a200", "#868e96"
+  ],
+  "background": "#ffffff",
+  "foreground": "#1d2330",
+  "tableAccent": "#0b6bcb",
+  "good": "#1f9d55",
+  "neutral": "#d98e04",
+  "bad": "#d64545",
+  "maximum": "#0b6bcb",
+  "center": "#9ec5ef",
+  "minimum": "#f2f6fb",
+  "textClasses": {
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#1d2330" },
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#1d2330" },
+    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#1d2330" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#5d6675" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "border": [{ "show": true, "color": { "solid": { "color": "#e3e6eb" } }, "radius": 8 }],
+        "background": [{ "show": true, "color": { "solid": { "color": "#ffffff" } }, "transparency": 0 }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#f4f6f9" } }, "transparency": 0 }]
+      }
+    }
+  }
+}
