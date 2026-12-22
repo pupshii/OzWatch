@@ -1,3 +1,4 @@
+import asyncio
 from datetime import UTC, datetime, timedelta
 
 import httpx
@@ -153,3 +154,16 @@ async def test_history_written_for_moving_layers(setup):
     conn.payload = [A]
     await poller.poll_once()
     assert len(store.history) == 1
+
+
+async def test_a_hung_poll_times_out_and_is_retried(setup):
+    conn, _, poller, _, _ = setup
+
+    async def hang():
+        await asyncio.sleep(3600)
+
+    conn.fetch = hang
+    poller.cycle_timeout = 0.05
+    assert await poller.poll_once() is False
+    assert poller.status.last_error == "TimeoutError: poll took longer than 0 s"
+    assert poller.next_delay() <= RETRY_BASE_SECONDS * 1.2  # retried soon, not frozen

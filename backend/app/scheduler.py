@@ -33,6 +33,10 @@ log = logging.getLogger(__name__)
 
 RETRY_BASE_SECONDS = 15
 RETRY_MAX_SECONDS = 15 * 60
+# Upper bound for one whole poll (fetch + database writes). HTTP calls have their
+# own timeouts, but a database call on a starved server can hang indefinitely,
+# and one hung poll used to freeze that layer until the next restart.
+MIN_CYCLE_TIMEOUT = 600
 
 
 @dataclass
@@ -89,6 +93,7 @@ class Poller:
         self.store = store
         self.broadcaster = broadcaster
         self.poll_seconds = poll_seconds or connector.info.poll_seconds
+        self.cycle_timeout = max(MIN_CYCLE_TIMEOUT, 3 * self.poll_seconds)
         self._clock = clock
         self._sleep = sleep
         self._last: dict[str, tuple] = {}
@@ -105,12 +110,20 @@ class Poller:
         started = self._clock()
         self.status.last_attempt = started
         try:
-            features = await self.connector.run_once()
-            history = features if info.keep_history else None
-            await self.store.upsert(info.key, features, seen_at=started, history=history)
-            removed = await self.store.prune_stale(
-                info.key, older_than=started - timedelta(seconds=info.stale_after_seconds)
-            )
+            async with asyncio.timeout(self.cycle_timeout):
+                features = await self.connector.run_once()
+                history = features if info.keep_history else None
+                await self.store.upsert(info.key, features, seen_at=started, history=history)
+                removed = await self.store.prune_stale(
+                    info.key, older_than=started - timedelta(seconds=info.stale_after_seconds)
+                )
+        except TimeoutError as exc:
+            if str(exc):  # a timeout from inside the poll, with its own message
+                self._on_failure(exc)
+            else:
+                self._on_failure(TimeoutError(f"poll took longer than {self.cycle_timeout:.0f} s"))
+            await self._safe_record(started, ok=False, n=0, error=self.status.last_error)
+            return False
         except Exception as exc:  # noqa: BLE001 - any failure is recorded, never fatal
             self._on_failure(exc)
             await self._safe_record(started, ok=False, n=0, error=self.status.last_error)

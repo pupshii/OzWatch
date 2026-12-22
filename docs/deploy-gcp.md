@@ -133,8 +133,21 @@ After pushing changes to GitHub, on the VM:
 
 ```bash
 cd ~/OzWatch && git pull
-docker compose up -d --build
+docker compose down     # free the memory first; data is kept
+docker compose build    # 5-10 minutes on an e2-micro
+docker compose up -d
 ```
+
+Don't use `docker compose up -d --build` here. It builds while the site is
+still running, and the two together don't fit in 1 GB of memory: the VM
+starts swapping to disk and can freeze. If that happens, use **VM instances
+→ ⋮ → Reset** (not Stop/Start, which can change the IP address), then run
+the three commands above.
+
+If `/health` shows every source timing out or failing name lookups for days,
+the VM is short of memory. Check it with `free -h` and
+`docker stats --no-stream`. To lighten the load, poll transit less often by
+adding `POLL_TRANSIT=60` to `.env`, then run `docker compose up -d`.
 
 ## Stopping it
 

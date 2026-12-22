@@ -103,7 +103,10 @@ class PostgresStore:
     async def init(self) -> None:
         import asyncpg  # imported lazily so tests without Postgres don't need it
 
-        self.pool = await asyncpg.create_pool(self.dsn, min_size=1, max_size=5, init=_init_conn)
+        # command_timeout: no single query may hang forever (seen on an overloaded 1 GB VM).
+        self.pool = await asyncpg.create_pool(
+            self.dsn, min_size=1, max_size=5, init=_init_conn, command_timeout=300
+        )
         async with self.pool.acquire() as conn:
             for sql_file in sorted(SQL_DIR.glob("*.sql")):
                 await conn.execute(sql_file.read_text())
