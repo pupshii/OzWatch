@@ -114,6 +114,9 @@ async def health(request: Request):
     return {
         "status": overall,
         "transit_lines": rt.lines.status.as_dict() if rt.lines else {"state": "disabled"},
+        "activity_last_snapshot": (
+            rt.activity.last_snapshot.isoformat() if rt.activity and rt.activity.last_snapshot else None
+        ),
         "store": type(rt.store).__name__,
         "sse_clients": rt.broadcaster.subscriber_count,
         "connectors": connectors,

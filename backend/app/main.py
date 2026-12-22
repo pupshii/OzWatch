@@ -25,6 +25,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.activity import ActivityRecorder
 from app.analytics import Analytics
 from app.api.routes import router
 from app.broadcaster import Broadcaster
@@ -84,6 +85,7 @@ class Runtime:
     tasks: list[asyncio.Task] = field(default_factory=list)
     analytics: Analytics | None = None
     lines: TransitLinesBuilder | None = None
+    activity: ActivityRecorder | None = None
     lines_cache: dict = field(default_factory=dict)
 
 
@@ -110,6 +112,7 @@ def create_app(
         rt.analytics = Analytics(rt.store)
         if isinstance(rt.store, PostgresStore):  # line shapes are built with PostGIS
             rt.lines = TransitLinesBuilder(client, rt.store.pool, settings.tfnsw_api_key)
+            rt.activity = ActivityRecorder(rt.store.pool, lambda: live_layers(rt))
         for conn, override in connectors(settings, client):
             rt.workers[conn.info.key] = (
                 StreamRunner(conn, rt.store, rt.broadcaster)
@@ -130,6 +133,8 @@ def create_app(
             )
             if rt.lines:
                 rt.tasks.append(asyncio.create_task(rt.lines.run_forever(), name="transit-lines"))
+            if rt.activity:
+                rt.tasks.append(asyncio.create_task(rt.activity.run_forever(), name="activity"))
         try:
             yield
         finally:
@@ -155,6 +160,17 @@ def create_app(
 
         app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
     return app
+
+
+def live_layers(rt: Runtime) -> dict[str, int]:
+    """Layers on real (not sample) data -> how old their last successful run may be, in
+    seconds, before the activity recorder treats the source as down (3 poll intervals,
+    at least 15 minutes)."""
+    out = {}
+    for key, w in rt.workers.items():
+        if not w.connector.demo_mode:
+            out[key] = max(900, 3 * getattr(w, "poll_seconds", w.connector.info.poll_seconds))
+    return out
 
 
 async def _history_janitor(store: Store, hours: int) -> None:

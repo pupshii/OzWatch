@@ -7,3 +7,4 @@ __pycache__/
 .DS_Store
 node_modules/
 deploy/duckdns.log*
+powerbi_export/

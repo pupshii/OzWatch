@@ -335,3 +335,17 @@ the map, popups and analytics needed no changes; one setting
 circle, so Australia takes 20 circles per update, paced under its
 1 request/second limit, with an early stop on HTTP 429 and overlapping
 circles de-duplicated by keeping each aircraft's freshest position.
+
+### 49. Keep counts for reporting, not positions
+Monthly reporting (for example a Power BI dashboard) needs months of data,
+but the position history is kept for 24 h only, and keeping it longer would
+mean storing every aircraft's track. So a separate table, `activity_hourly`,
+keeps counts instead: every 10 minutes, how many of each category (buses,
+cargo ships, Watch and Act fires...) are on the map, folded into one row per
+hour. It holds no IDs, so it is small (~1,000 rows/day) and can be kept
+forever. The design choices:
+- **Every known category gets a row in every snapshot, zeros included,** so total / snapshots is a true hourly average. Skipping zero rows would push the averages up.
+- **A layer is skipped while its source is down or on sample data,** so an outage shows up as a gap, never as a false drop to zero.
+- **The unit is "active hours" (the average count over one hour).** It adds up correctly over any period, so SUM works in BI tools.
+- **The export converts to Sydney time after averaging each UTC hour.** On the night daylight saving ends, 02:00 happens twice. Summing both hours keeps each (date, hour, category) row unique and the total correct.
+- **The export checks its own output** for blanks, duplicate keys and orphan keys before writing, and refuses to write a broken model.
