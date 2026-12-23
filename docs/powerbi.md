@@ -20,7 +20,7 @@ hour's row in `activity_hourly`, so each hour ends up with about six
 snapshots. A layer is only counted while its source is healthy and serving
 real data, not sample data. That way an outage shows up as a gap rather than
 as fake zeros. The table holds counts only, no vehicle or aircraft IDs, so it
-contains no personal data. At roughly 1,000 rows per day it stays small.
+contains no personal data. At most 576 rows a day (24 categories × 24 hours), it stays small.
 
 **Collection starts the day this version is deployed.** You need about two
 full calendar months of data before month-on-month comparisons mean

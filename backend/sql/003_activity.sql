@@ -4,7 +4,8 @@
 -- *counts* instead, indefinitely: every 10 minutes the app counts what is on
 -- the map per (layer, category), e.g. how many buses are reporting a position,
 -- and folds that into the current hour's row. Aggregates only, no vehicle or
--- aircraft IDs, so it stays small (~1,000 rows/day) and holds no personal data.
+-- aircraft IDs, so it stays small (at most 576 rows a day: 24 categories x
+-- 24 hours) and holds no personal data.
 --
 -- Average active in an hour = total_active / samples.
 CREATE TABLE IF NOT EXISTS activity_hourly (

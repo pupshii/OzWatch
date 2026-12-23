@@ -342,7 +342,7 @@ but the position history is kept for 24 h only, and keeping it longer would
 mean storing every aircraft's track. So a separate table, `activity_hourly`,
 keeps counts instead: every 10 minutes, how many of each category (buses,
 cargo ships, Watch and Act fires...) are on the map, folded into one row per
-hour. It holds no IDs, so it is small (~1,000 rows/day) and can be kept
+hour. It holds no IDs, so it is small (at most 576 rows a day) and can be kept
 forever. The design choices:
 - **Every known category gets a row in every snapshot, zeros included,** so total / snapshots is a true hourly average. Skipping zero rows would push the averages up.
 - **A layer is skipped while its source is down or on sample data,** so an outage shows up as a gap, never as a false drop to zero.
