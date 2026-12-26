@@ -78,7 +78,8 @@ Daytime 10–14, Afternoon peak 15–18, Evening 19–23), `time_band_order`.
 ## Power BI model
 
 The full click-by-click build (model, measures, theme, page layout) is in
-[../powerbi/build-guide.md](../powerbi/build-guide.md).
+the [sydney-transport-powerbi](https://github.com/pupshii/sydney-transport-powerbi)
+repo's [build-guide.md](https://github.com/pupshii/sydney-transport-powerbi/blob/main/build-guide.md).
 
 - **Relationships:** each one is single-direction and one-to-many, from the dimension to `fact_activity`.
   - `dim_date[date]` 1→* `fact_activity[date]`

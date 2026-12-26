@@ -203,6 +203,6 @@ aggregate charts. There are no per-vehicle tracks or "pattern of life" views.
 - [docs/data-sources.md](docs/data-sources.md): every source checked for access, limits, licence, go/no-go
 - [docs/decisions.md](docs/decisions.md): 49 design decisions in plain language
 - [docs/powerbi.md](docs/powerbi.md): long-term hourly activity data and the Power BI CSV export (star schema)
-- [powerbi/](powerbi/): Power BI report on Sydney public transport built from that export (build guide, theme)
+- [sydney-transport-powerbi](https://github.com/pupshii/sydney-transport-powerbi): Power BI report on Sydney public transport, built from that export (separate repo)
 - [docs/plan.md](docs/plan.md): milestones and repo layout
 - [docs/deploy-gcp.md](docs/deploy-gcp.md) / [docs/deploy.md](docs/deploy.md): deployment guides
