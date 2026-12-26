@@ -41,6 +41,7 @@ AUS_BOXES = [[[-45.0, 110.0], [-9.0, 156.0]]]
 POSITION_TYPES = {"PositionReport", "StandardClassBPositionReport", "ExtendedClassBPositionReport"}
 STATIC_TYPES = {"ShipStaticData", "StaticDataReport"}
 MESSAGE_TYPES = sorted(POSITION_TYPES | STATIC_TYPES)
+CONTROL_TYPES = {"SubscriptionConfirmation"}  # sent once per connection
 
 MAX_VESSELS = 20_000  # bound the memory used by the per-vessel cache
 
@@ -151,6 +152,8 @@ class AisStreamConnector(StreamConnector):
                     msg = json.loads(frame)
                     if isinstance(msg, dict) and "error" in msg:
                         raise AisStreamError(str(msg["error"]))
+                    if isinstance(msg, dict) and msg.get("MessageType") in CONTROL_TYPES:
+                        continue  # not ship data: must not count as the stream being alive
                     yield msg
             finally:
                 self.meta["connected"] = False

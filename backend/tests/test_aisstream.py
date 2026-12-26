@@ -283,3 +283,12 @@ def test_seed_handles_rows_saved_before_ship_type_existed():
     conn = make()
     conn.seed([old])
     assert conn.handle(position()).properties["category"] == "Passenger"
+
+
+async def test_subscription_confirmation_is_not_passed_on():
+    """It arrives on every connection; counting it would make a silent stream look alive."""
+    confirm = {"Message": {"CompressionEnabled": True}, "MessageType": "SubscriptionConfirmation"}
+    fake = FakeConnect([json.dumps(confirm), json.dumps(position())])
+    conn = make(api_key="secret", connect=fake)
+    got = [m async for m in conn.stream()]
+    assert [m["MessageType"] for m in got] == ["PositionReport"]

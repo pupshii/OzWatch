@@ -241,7 +241,11 @@ class StreamRunner:
         try:
             await self.store.record_run(
                 self.connector.info.key, self._window_start, now,
-                self._connected, self._window_messages, self.status.last_error,
+                # "ok" means data arrived, not just an open connection: the hourly
+                # activity counts trust ok runs, and an open-but-silent stream would
+                # otherwise be recorded as "0 ships".
+                self._connected and self._window_messages > 0,
+                self._window_messages, self.status.last_error,
             )  # fmt: skip
         except Exception:  # noqa: BLE001
             log.exception("could not record stream stats")

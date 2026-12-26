@@ -216,3 +216,13 @@ async def test_silent_connection_is_dropped_and_retried(rig):
     assert runner.status.consecutive_failures == 1
     assert closed == [True]
     assert "a" in runner._buffer  # the message that did arrive was kept
+
+
+async def test_connected_but_silent_minute_is_not_an_ok_run(rig):
+    """Activity counts trust ok runs, so an open stream with no data must not be one."""
+    conn, store, runner, q, clock = rig
+    runner._connected = True
+    for _ in range(13):
+        await runner.flush()
+        clock.now += timedelta(seconds=5)
+    assert store.runs[0]["ok"] is False and store.runs[0]["n"] == 0
