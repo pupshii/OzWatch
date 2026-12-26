@@ -29,6 +29,10 @@ from app.store import Store
 log = logging.getLogger(__name__)
 
 SILENCE_IS_DEGRADED_S = 120  # connected but nothing for 2 min -> not "ok"
+# Connected but silent this long -> treat the connection as dead and reconnect.
+# A stream can stay open (answering keep-alive pings) while sending no data; on the
+# live server that left ships empty for two days until a restart.
+IDLE_RECONNECT_S = 300
 STATUS_PUBLISH_EVERY_S = 30
 RECORD_RUN_EVERY_S = 60
 
@@ -47,6 +51,7 @@ class StreamRunner:
         self.store = store
         self.broadcaster = broadcaster
         self.flush_seconds = flush_seconds
+        self.idle_timeout = IDLE_RECONNECT_S
         self._clock = clock
         self._sleep = sleep
 
@@ -91,9 +96,19 @@ class StreamRunner:
         """One connection's lifetime. Returns after it ends (error or clean close)."""
         self.status.last_attempt = self._clock()
         try:
-            async for raw in self.connector.stream():
-                self._connected = True
-                self.ingest(raw)
+            async with contextlib.aclosing(self.connector.stream()) as messages:
+                while True:
+                    try:
+                        async with asyncio.timeout(self.idle_timeout):
+                            raw = await anext(messages)
+                    except StopAsyncIteration:
+                        break
+                    except TimeoutError:
+                        raise ConnectionError(
+                            f"no messages for {self.idle_timeout:.0f} s, reconnecting"
+                        ) from None
+                    self._connected = True
+                    self.ingest(raw)
             raise ConnectionError("server closed the stream")
         except asyncio.CancelledError:
             raise

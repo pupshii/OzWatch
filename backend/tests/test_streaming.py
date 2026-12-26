@@ -1,3 +1,4 @@
+import asyncio
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -193,3 +194,25 @@ async def test_restart_seeds_connector_from_store(rig):
     fresh = StreamRunner(conn, store, runner.broadcaster, clock=clock)
     await fresh._load_existing()
     assert seen == ["a"] and fresh.status.feature_count == 1
+
+
+async def test_silent_connection_is_dropped_and_retried(rig):
+    """Open but sending nothing (keep-alives still answered) must not hang forever."""
+    conn, _, runner, _, _ = rig
+    closed = []
+
+    async def silent_stream():
+        try:
+            yield boat()
+            await asyncio.sleep(3600)  # connected, but no more data
+            yield boat("never")
+        finally:
+            closed.append(True)  # the connection is closed, not leaked
+
+    conn.stream = silent_stream
+    runner.idle_timeout = 0.05
+    await runner.consume_once()
+    assert runner.status.last_error == "ConnectionError: no messages for 0 s, reconnecting"
+    assert runner.status.consecutive_failures == 1
+    assert closed == [True]
+    assert "a" in runner._buffer  # the message that did arrive was kept
