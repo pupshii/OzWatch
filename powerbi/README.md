@@ -1,21 +1,17 @@
 # Sydney Public Transport Activity: Power BI report
 
-<!-- Replace every [bracket] with your real numbers once the report is built. -->
+> **Status: in progress.** Data collection started in December 2026. The report file,
+> screenshots and findings will be added when the first version is finished.
 
 A one-page Power BI report on how much of Sydney's public transport network is
 running, by mode, day and hour. It's built from data collected by
 [OzWatch](../README.md), my live open-data map of Australia.
 
-![Report](screenshots/report.png)
-
 ## Questions it answers
 
-1. **Which transport mode grew fastest month on month?**
-   [e.g. Metro vehicle-hours rose X% from January to February, the most of any mode.]
-2. **How much of the network is buses, and does that change at weekends or peak times?**
-   [e.g. Buses are X% of vehicle-hours on weekdays and Y% at weekends.]
-3. **When is the network busiest?**
-   [e.g. The busiest hour is weekdays 8:00, with about N vehicles in service.]
+1. How does activity by transport mode change week on week?
+2. How much of the network is buses, and does that change at weekends or peak times?
+3. When is the network busiest?
 
 ## Data
 
@@ -30,14 +26,10 @@ local time, checked it for blanks, duplicates and unmatched keys, and
 exported it as a star schema. The dataset holds counts only, with no vehicle,
 aircraft or personal identifiers.
 
-- **Period:** [first date] to [last date] ([N] days, [N] rows)
-- **Known gaps:** [e.g. none / server outage on 3 Jan]
 - **Export script:** [backend/app/export_powerbi.py](../backend/app/export_powerbi.py)
 - **Column reference:** [docs/powerbi.md](../docs/powerbi.md)
 
 ## Data model
-
-![Model](screenshots/model.png)
 
 ```mermaid
 erDiagram
@@ -81,7 +73,7 @@ which adds up correctly over any period.
 | Measure | What it shows |
 |---|---|
 | `Total Active Hours` | `SUM(active_hours)`: vehicle-hours in the selection |
-| `MoM %` | Month-on-month change in the daily average, so a part month doesn't look like a drop |
+| `WoW %` | Week-on-week change (month on month will follow once there are two full months of data) |
 | `% of Total` | A category's share of the selected layer |
 | `Avg In Service` / `Busiest Hour` | Average and highest hourly vehicles in service |
 
@@ -89,7 +81,5 @@ The DAX is in [build-guide.md](build-guide.md).
 
 ## Files
 
-- `OzWatch-Transport.pbix`: the report (open with Power BI Desktop)
 - `ozwatch-theme.json`: colour theme matching the OzWatch map
-- `build-guide.md`: how the report was built, step by step
-- `screenshots/`: report and model images
+- `build-guide.md`: build steps and DAX

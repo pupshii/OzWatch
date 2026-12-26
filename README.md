@@ -2,21 +2,45 @@
 
 [![CI](https://github.com/pupshii/OzWatch/actions/workflows/ci.yml/badge.svg)](https://github.com/pupshii/OzWatch/actions/workflows/ci.yml)
 
-**A live open-data map of Australia.** Traffic cameras, aircraft, ships, bushfire
-incidents and earthquakes on one map, updated in real time, with an analytics
-panel built on PostGIS SQL.
+**A live open-data map of Australia, with SQL reporting on top.** Traffic cameras,
+public transport, aircraft, ships, bushfire incidents and earthquakes on one map.
+
+**[Open the live map](https://ozwatchlivemap.duckdns.org)**
 
 ![OzWatch: live layers over Australia](docs/screenshots/overview.png)
+
+## At a glance
+
+**Business question:** what is moving or happening across Australia right now, and
+how does activity change by hour, place and type?
+
+**Data:** six live layers from official and community open feeds. Each source was checked for
+access, rate limits and licence before use ([docs/data-sources.md](docs/data-sources.md)).
+
+**Approach:** collect each feed, convert it to one common format, store it in PostgreSQL,
+then report on it with SQL. The 10 reporting queries are in
+[backend/sql/analytics](backend/sql/analytics). Good ones to start with:
+[flights near Sydney per hour](backend/sql/analytics/flights_sydney_hourly.sql) and
+[busiest ports](backend/sql/analytics/busiest_ports.sql).
+
+**Key findings:**
+
+- Sydney's air traffic peaks mid-morning: 146 aircraft were seen within 50 km of the CBD
+  between 9 and 10 am, against 13 between 1 and 2 am (22–23 December 2026, includes aircraft on the ground).
+- 60% of ships on the map (384 of 639) had no vessel type in their signal, so charts by
+  ship type need an "Unknown" group to be honest (one snapshot, 6 November 2026).
+
+**Power BI dashboard (in progress):** a one-page report on Sydney public transport activity.
+Hourly counts are now being collected, and the star-schema export is built. See [powerbi/](powerbi/).
+
+**Tools:** SQL (PostgreSQL/PostGIS), Python, FastAPI, Docker, GitHub Actions
+
+**How to open it:** use the [live map](https://ozwatchlivemap.duckdns.org) and click **Analytics**,
+or run it yourself with the [quick start](#quick-start).
 
 | Sydney close-up | Popups | Analytics |
 |---|---|---|
 | ![Sydney with cameras, ships and aircraft](docs/screenshots/sydney.png) | ![Camera and fire popups](docs/screenshots/popups.png) | ![Analytics panel](docs/screenshots/analytics.png) |
-
-Built as a portfolio project to show end-to-end data work: ingesting messy
-real-world feeds, normalising them into one schema, streaming and batching,
-spatial SQL, and presenting it all clearly. Every source was checked for
-access, rate limits and licence before any code was written
-([docs/data-sources.md](docs/data-sources.md)).
 
 ## Features
 
